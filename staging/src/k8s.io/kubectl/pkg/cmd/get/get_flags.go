@@ -166,13 +166,7 @@ func (f *PrintFlags) AddFlags(cmd *cobra.Command) {
 		util.CheckErr(cmd.RegisterFlagCompletionFunc(
 			"output",
 			func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
-				var comps []string
-				for _, format := range f.AllowedFormats() {
-					if strings.HasPrefix(format, toComplete) {
-						comps = append(comps, format)
-					}
-				}
-				return comps, cobra.ShellCompDirectiveNoFileComp
+				return f.AllowedFormats(), cobra.ShellCompDirectiveNoFileComp
 			},
 		))
 	}

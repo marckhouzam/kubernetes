@@ -44,27 +44,27 @@ func SetFactoryForCompletion(f cmdutil.Factory) {
 }
 
 // ResourceTypeAndNameCompletionFunc Returns a completion function that completes resource types
-// and resource names that match the toComplete prefix.  It supports the <type>/<name> form.
+// and resource names.  It supports the <type>/<name> form.
 func ResourceTypeAndNameCompletionFunc(f cmdutil.Factory) func(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
 	return resourceTypeAndNameCompletionFunc(f, nil, true)
 }
 
 // SpecifiedResourceTypeAndNameCompletionFunc Returns a completion function that completes resource
-// types limited to the specified allowedTypes, and resource names that match the toComplete prefix.
+// types limited to the specified allowedTypes, and resource names.
 // It allows for multiple resources. It supports the <type>/<name> form.
 func SpecifiedResourceTypeAndNameCompletionFunc(f cmdutil.Factory, allowedTypes []string) func(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
 	return resourceTypeAndNameCompletionFunc(f, allowedTypes, true)
 }
 
 // SpecifiedResourceTypeAndNameNoRepeatCompletionFunc Returns a completion function that completes resource
-// types limited to the specified allowedTypes, and resource names that match the toComplete prefix.
+// types limited to the specified allowedTypes, and resource names.
 // It only allows for one resource. It supports the <type>/<name> form.
 func SpecifiedResourceTypeAndNameNoRepeatCompletionFunc(f cmdutil.Factory, allowedTypes []string) func(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
 	return resourceTypeAndNameCompletionFunc(f, allowedTypes, false)
 }
 
 // ResourceNameCompletionFunc Returns a completion function that completes as a first argument
-// the resource names specified by the resourceType parameter, and which match the toComplete prefix.
+// the resource names specified by the resourceType parameter.
 // This function does NOT support the <type>/<name> form: it is meant to be used by commands
 // that don't support that form.  For commands that apply to pods and that support the <type>/<name>
 // form, please use PodResourceNameCompletionFunc()
@@ -79,8 +79,8 @@ func ResourceNameCompletionFunc(f cmdutil.Factory, resourceType string) func(*co
 }
 
 // PodResourceNameCompletionFunc Returns a completion function that completes:
-// 1- pod names that match the toComplete prefix
-// 2- resource types containing pods which match the toComplete prefix
+// 1- pod names
+// 2- resource types containing pods
 func PodResourceNameCompletionFunc(f cmdutil.Factory) func(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
 	return func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 		var comps []string
@@ -93,8 +93,8 @@ func PodResourceNameCompletionFunc(f cmdutil.Factory) func(*cobra.Command, []str
 }
 
 // PodResourceNameAndContainerCompletionFunc Returns a completion function that completes, as a first argument:
-// 1- pod names that match the toComplete prefix
-// 2- resource types containing pods which match the toComplete prefix
+// 1- pod names
+// 2- resource types containing pods
 // and as a second argument the containers within the specified pod.
 func PodResourceNameAndContainerCompletionFunc(f cmdutil.Factory) func(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
 	return func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
@@ -126,8 +126,7 @@ func ContainerCompletionFunc(f cmdutil.Factory) func(*cobra.Command, []string, s
 	}
 }
 
-// ContextCompletionFunc is a completion function that completes as a first argument the
-// context names that match the toComplete prefix
+// ContextCompletionFunc is a completion function that completes as a first argument the context names
 func ContextCompletionFunc(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 	if len(args) == 0 {
 		return ListContextsInConfig(toComplete), cobra.ShellCompDirectiveNoFileComp
@@ -135,8 +134,7 @@ func ContextCompletionFunc(cmd *cobra.Command, args []string, toComplete string)
 	return nil, cobra.ShellCompDirectiveNoFileComp
 }
 
-// ClusterCompletionFunc is a completion function that completes as a first argument the
-// cluster names that match the toComplete prefix
+// ClusterCompletionFunc is a completion function that completes as a first argument the cluster names
 func ClusterCompletionFunc(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 	if len(args) == 0 {
 		return ListClustersInConfig(toComplete), cobra.ShellCompDirectiveNoFileComp
@@ -144,8 +142,7 @@ func ClusterCompletionFunc(cmd *cobra.Command, args []string, toComplete string)
 	return nil, cobra.ShellCompDirectiveNoFileComp
 }
 
-// UserCompletionFunc is a completion function that completes as a first argument the
-// user names that match the toComplete prefix
+// UserCompletionFunc is a completion function that completes as a first argument the user names
 func UserCompletionFunc(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 	if len(args) == 0 {
 		return ListUsersInConfig(toComplete), cobra.ShellCompDirectiveNoFileComp
@@ -153,20 +150,19 @@ func UserCompletionFunc(cmd *cobra.Command, args []string, toComplete string) ([
 	return nil, cobra.ShellCompDirectiveNoFileComp
 }
 
-// CompGetResource gets the list of the resource specified which begin with `toComplete`.
+// CompGetResource gets the list of the resource specified
 func CompGetResource(f cmdutil.Factory, cmd *cobra.Command, resourceName string, toComplete string) []string {
 	template := "{{ range .items  }}{{ .metadata.name }} {{ end }}"
 	return CompGetFromTemplate(&template, f, "", cmd, []string{resourceName}, toComplete)
 }
 
-// CompGetContainers gets the list of containers of the specified pod which begin with `toComplete`.
+// CompGetContainers gets the list of containers of the specified pod
 func CompGetContainers(f cmdutil.Factory, cmd *cobra.Command, podName string, toComplete string) []string {
 	template := "{{ range .spec.initContainers }}{{ .name }} {{end}}{{ range .spec.containers  }}{{ .name }} {{ end }}"
 	return CompGetFromTemplate(&template, f, "", cmd, []string{"pod", podName}, toComplete)
 }
 
 // CompGetFromTemplate executes a Get operation using the specified template and args and returns the results
-// which begin with `toComplete`.
 func CompGetFromTemplate(template *string, f cmdutil.Factory, namespace string, cmd *cobra.Command, args []string, toComplete string) []string {
 	buf := new(bytes.Buffer)
 	streams := genericclioptions.IOStreams{In: os.Stdin, Out: buf, ErrOut: ioutil.Discard}
@@ -204,14 +200,14 @@ func CompGetFromTemplate(template *string, f cmdutil.Factory, namespace string, 
 	var comps []string
 	resources := strings.Split(buf.String(), " ")
 	for _, res := range resources {
-		if res != "" && strings.HasPrefix(res, toComplete) {
+		if res != "" {
 			comps = append(comps, res)
 		}
 	}
 	return comps
 }
 
-// ListContextsInConfig returns a list of context names which begin with `toComplete`
+// ListContextsInConfig returns the list of context names
 func ListContextsInConfig(toComplete string) []string {
 	config, err := factory.ToRawKubeConfigLoader().RawConfig()
 	if err != nil {
@@ -219,14 +215,12 @@ func ListContextsInConfig(toComplete string) []string {
 	}
 	var ret []string
 	for name := range config.Contexts {
-		if strings.HasPrefix(name, toComplete) {
-			ret = append(ret, name)
-		}
+		ret = append(ret, name)
 	}
 	return ret
 }
 
-// ListClustersInConfig returns a list of cluster names which begin with `toComplete`
+// ListClustersInConfig returns the list of cluster names
 func ListClustersInConfig(toComplete string) []string {
 	config, err := factory.ToRawKubeConfigLoader().RawConfig()
 	if err != nil {
@@ -234,14 +228,12 @@ func ListClustersInConfig(toComplete string) []string {
 	}
 	var ret []string
 	for name := range config.Clusters {
-		if strings.HasPrefix(name, toComplete) {
-			ret = append(ret, name)
-		}
+		ret = append(ret, name)
 	}
 	return ret
 }
 
-// ListUsersInConfig returns a list of user names which begin with `toComplete`
+// ListUsersInConfig returns the list of user names
 func ListUsersInConfig(toComplete string) []string {
 	config, err := factory.ToRawKubeConfigLoader().RawConfig()
 	if err != nil {
@@ -249,14 +241,12 @@ func ListUsersInConfig(toComplete string) []string {
 	}
 	var ret []string
 	for name := range config.AuthInfos {
-		if strings.HasPrefix(name, toComplete) {
-			ret = append(ret, name)
-		}
+		ret = append(ret, name)
 	}
 	return ret
 }
 
-// compGetResourceList returns the list of api resources which begin with `toComplete`.
+// compGetResourceList returns the list of api resources
 func compGetResourceList(restClientGetter genericclioptions.RESTClientGetter, cmd *cobra.Command, toComplete string) []string {
 	buf := new(bytes.Buffer)
 	streams := genericclioptions.IOStreams{In: os.Stdin, Out: buf, ErrOut: ioutil.Discard}
@@ -277,16 +267,14 @@ func compGetResourceList(restClientGetter genericclioptions.RESTClientGetter, cm
 	// the one we should complete.  For example if toComplete=="pods,secre"
 	// we should return "pods,secrets"
 	prefix := ""
-	suffix := toComplete
 	lastIdx := strings.LastIndex(toComplete, ",")
 	if lastIdx != -1 {
 		prefix = toComplete[0 : lastIdx+1]
-		suffix = toComplete[lastIdx+1:]
 	}
 	var comps []string
 	resources := strings.Split(buf.String(), "\n")
 	for _, res := range resources {
-		if res != "" && strings.HasPrefix(res, suffix) {
+		if res != "" {
 			comps = append(comps, fmt.Sprintf("%s%s", prefix, res))
 		}
 	}
@@ -294,7 +282,7 @@ func compGetResourceList(restClientGetter genericclioptions.RESTClientGetter, cm
 }
 
 // resourceTypeAndNameCompletionFunc Returns a completion function that completes resource types
-// and resource names that match the toComplete prefix.  It supports the <type>/<name> form.
+// and resource names.  It supports the <type>/<name> form.
 func resourceTypeAndNameCompletionFunc(f cmdutil.Factory, allowedTypes []string, allowRepeat bool) func(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
 	return func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 		var comps []string
@@ -322,11 +310,7 @@ func resourceTypeAndNameCompletionFunc(f cmdutil.Factory, allowedTypes []string,
 					if len(allowedTypes) == 0 {
 						comps = compGetResourceList(f, cmd, toComplete)
 					} else {
-						for _, c := range allowedTypes {
-							if strings.HasPrefix(c, toComplete) {
-								comps = append(comps, c)
-							}
-						}
+						comps = allowedTypes
 					}
 				} else {
 					// Here we know the first argument contains a / (<type>/<name>).
@@ -336,17 +320,12 @@ func resourceTypeAndNameCompletionFunc(f cmdutil.Factory, allowedTypes []string,
 						// resource type. Disable adding a space after the completion, and add the /
 						directive |= cobra.ShellCompDirectiveNoSpace
 
-						if len(allowedTypes) == 0 {
-							typeComps := compGetResourceList(f, cmd, toComplete)
-							for _, c := range typeComps {
-								comps = append(comps, fmt.Sprintf("%s/", c))
-							}
-						} else {
-							for _, c := range allowedTypes {
-								if strings.HasPrefix(c, toComplete) {
-									comps = append(comps, fmt.Sprintf("%s/", c))
-								}
-							}
+						types := allowedTypes
+						if len(types) == 0 {
+							types = compGetResourceList(f, cmd, toComplete)
+						}
+						for _, c := range types {
+							comps = append(comps, fmt.Sprintf("%s/", c))
 						}
 					}
 				}
@@ -373,8 +352,8 @@ func resourceTypeAndNameCompletionFunc(f cmdutil.Factory, allowedTypes []string,
 }
 
 // doPodResourceCompletion Returns completions of:
-// 1- pod names that match the toComplete prefix
-// 2- resource types containing pods which match the toComplete prefix
+// 1- pod names
+// 2- resource types containing pods
 func doPodResourceCompletion(f cmdutil.Factory, cmd *cobra.Command, toComplete string) ([]string, cobra.ShellCompDirective) {
 	var comps []string
 	directive := cobra.ShellCompDirectiveNoFileComp
@@ -402,9 +381,7 @@ func doPodResourceCompletion(f cmdutil.Factory, cmd *cobra.Command, toComplete s
 		}
 
 		for _, resource := range resourcesWithPods {
-			if strings.HasPrefix(resource, toComplete) {
-				comps = append(comps, fmt.Sprintf("%s/", resource))
-			}
+			comps = append(comps, fmt.Sprintf("%s/", resource))
 		}
 	} else {
 		// Dealing with the <type>/<name> form, use the specified resource type
